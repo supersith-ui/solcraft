@@ -16,7 +16,15 @@ describe('units', () => {
 });
 
 describe('property checks', () => {
-  const voc: QuantityPropertyDef = { key: 'voc', label: 'Voc', type: 'quantity', unit: 'V', min: 0.1, max: 200, required: true };
+  const voc: QuantityPropertyDef = {
+    key: 'voc',
+    label: 'Voc',
+    type: 'quantity',
+    unit: 'V',
+    min: 0.1,
+    max: 200,
+    required: true,
+  };
 
   it('reports a missing required spec', () => {
     expect(checkProperty(voc, undefined)).toEqual({ key: 'voc', kind: 'missing' });

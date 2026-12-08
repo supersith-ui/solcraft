@@ -102,7 +102,9 @@ describe('port compatibility', () => {
     let g = add(emptyGraph, 'battery', 'b', { ...batterySpec, nominalVoltage: { value: 12.8, unit: 'V' } });
     g = add(g, 'inverter', 'inv', hybridInverterSpec);
     g = wire(g, 'k', p('b', 'dc_pos'), p('inv', 'bat_pos'));
-    expect(validateGraph(g).some((f) => f.ruleId === 'connection.dc_voltage' && f.message.includes('below'))).toBe(true);
+    expect(validateGraph(g).some((f) => f.ruleId === 'connection.dc_voltage' && f.message.includes('below'))).toBe(
+      true,
+    );
   });
 
   it('flags AC phase mismatch', () => {
@@ -114,16 +116,45 @@ describe('port compatibility', () => {
 
   it('reports a connection whose port no longer exists after a property change', () => {
     let g = demoSystem();
-    g = { ...g, components: g.components.map((c) => (c.id === 'inv' ? { ...c, properties: { ...c.properties, inverterType: 'grid_tie' } } : c)) };
+    g = {
+      ...g,
+      components: g.components.map((c) =>
+        c.id === 'inv' ? { ...c, properties: { ...c.properties, inverterType: 'grid_tie' } } : c,
+      ),
+    };
     expect(rules(validateGraph(g))).toContain('error:connection.dangling');
   });
 
   it('keeps unknown component kinds and reports them', () => {
-    const g = { components: [{ id: 'x', kind: 'flux_capacitor', kindVersion: 1, catalogProductId: null, label: 'X1', properties: {} }], connections: [] };
+    const g = {
+      components: [
+        { id: 'x', kind: 'flux_capacitor', kindVersion: 1, catalogProductId: null, label: 'X1', properties: {} },
+      ],
+      connections: [],
+    };
     expect(rules(validateGraph(g))).toEqual(['error:component.unknown_kind']);
   });
 
   it('is deterministic', () => {
     expect(validateGraph(demoSystem(11))).toEqual(validateGraph(demoSystem(11)));
+  });
+});
+
+describe('series mismatch', () => {
+  it('warns when modules in one string have different known specs', () => {
+    const g = demoSystem(4);
+    const changed = {
+      ...g,
+      components: g.components.map((c) =>
+        c.id === 'pv2' ? { ...c, properties: { ...c.properties, voc: { value: 45, unit: 'V' } } } : c,
+      ),
+    };
+    expect(validateGraph(changed).map((f) => f.ruleId)).toContain('series.mismatch');
+  });
+
+  it('does not treat a missing spec as a mismatch', () => {
+    const g = demoSystem(4);
+    const missing = { ...g, components: g.components.map((c) => (c.id === 'pv2' ? { ...c, properties: {} } : c)) };
+    expect(validateGraph(missing).map((f) => f.ruleId)).not.toContain('series.mismatch');
   });
 });

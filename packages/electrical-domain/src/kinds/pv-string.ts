@@ -16,7 +16,16 @@ export const pvString: ComponentKindDefinition = {
   category: 'generation',
   labelPrefix: 'STR',
   properties: [
-    { key: 'modulesInSeries', label: 'Modules in series', type: 'quantity', unit: 'count', min: 1, max: 60, integer: true, required: true },
+    {
+      key: 'modulesInSeries',
+      label: 'Modules in series',
+      type: 'quantity',
+      unit: 'count',
+      min: 1,
+      max: 60,
+      integer: true,
+      required: true,
+    },
     { key: 'modulePmax', label: 'Module Pmax (STC)', type: 'quantity', unit: 'W', min: 1, max: 1000, required: true },
     { key: 'moduleVoc', label: 'Module Voc (STC)', type: 'quantity', unit: 'V', min: 0.1, max: 200, required: true },
     { key: 'moduleVmp', label: 'Module Vmp (STC)', type: 'quantity', unit: 'V', min: 0.1, max: 200, required: true },

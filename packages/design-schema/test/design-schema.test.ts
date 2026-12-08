@@ -47,7 +47,11 @@ function demoDocument(): DesignDocument {
           kindVersion: 1,
           catalogProductId: null,
           label: 'INV1',
-          properties: { inverterType: 'hybrid', mpptCount: { value: 1, unit: 'count' }, maxPvVoltage: { value: 500, unit: 'V' } },
+          properties: {
+            inverterType: 'hybrid',
+            mpptCount: { value: 1, unit: 'count' },
+            maxPvVoltage: { value: 500, unit: 'V' },
+          },
         },
       ],
       connections: [
@@ -112,16 +116,28 @@ describe('repair on load', () => {
   it('keeps components of unknown kinds with their data', () => {
     const doc = demoDocument();
     const rows = toRows(doc);
-    rows.components.push({ id: uuid(50), kind: 'flux_capacitor', kind_version: 3, catalog_product_id: null, label: 'X1', properties: { gw: { value: 1.21, unit: 'W' } } });
+    rows.components.push({
+      id: uuid(50),
+      kind: 'flux_capacitor',
+      kind_version: 3,
+      catalog_product_id: null,
+      label: 'X1',
+      properties: { gw: { value: 1.21, unit: 'W' } },
+    });
     const loaded = loadDesignFromRows(rows);
     if (!loaded.ok) throw new Error(loaded.error);
-    expect(loaded.document.graph.components.find((c) => c.id === uuid(50))?.properties).toEqual({ gw: { value: 1.21, unit: 'W' } });
+    expect(loaded.document.graph.components.find((c) => c.id === uuid(50))?.properties).toEqual({
+      gw: { value: 1.21, unit: 'W' },
+    });
     expect(validateGraph(loaded.document.graph).map((f) => f.ruleId)).toContain('component.unknown_kind');
   });
 
   it('removes connections to missing components and reports them', () => {
     const doc = demoDocument();
-    const broken = { ...doc, graph: { ...doc.graph, components: doc.graph.components.filter((c) => c.id !== uuid(4)) } };
+    const broken = {
+      ...doc,
+      graph: { ...doc.graph, components: doc.graph.components.filter((c) => c.id !== uuid(4)) },
+    };
     const { document, findings } = repairDesign(broken);
     expect(document.graph.connections.map((k) => k.id)).toEqual([uuid(101), uuid(102), uuid(104)]);
     expect(findings.map((f) => f.ruleId)).toEqual(['load.dangling_connection', 'load.dangling_connection']);

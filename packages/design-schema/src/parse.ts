@@ -1,8 +1,7 @@
 import { designDocumentSchema, CURRENT_SCHEMA_VERSION, type DesignDocument } from './schema';
 
 export type ParseResult =
-  | { readonly ok: true; readonly document: DesignDocument }
-  | { readonly ok: false; readonly error: string };
+  { readonly ok: true; readonly document: DesignDocument } | { readonly ok: false; readonly error: string };
 
 /**
  * Upgrades older documents one schema version at a time. Version 1 is the
@@ -37,7 +36,10 @@ export function parseDesignDocument(raw: unknown): ParseResult {
   const result = designDocumentSchema.safeParse(migrated.value);
   if (!result.success) {
     const issue = result.error.issues[0];
-    return { ok: false, error: `Invalid design data at ${issue?.path.join('.') || 'root'}: ${issue?.message ?? 'unknown error'}` };
+    return {
+      ok: false,
+      error: `Invalid design data at ${issue?.path.join('.') || 'root'}: ${issue?.message ?? 'unknown error'}`,
+    };
   }
   return { ok: true, document: result.data };
 }

@@ -1,3 +1,4 @@
+import type { ElectricalGraph } from '@solarlab/electrical-domain';
 import { z } from 'zod';
 
 /** Limits sized for residential designs (~100 components) with generous headroom. */
@@ -58,7 +59,17 @@ export const designDocumentSchema = z
   })
   .strict();
 
-export type DesignDocument = z.infer<typeof designDocumentSchema>;
+/**
+ * The parsed document. The graph uses the domain's (read-only) types; the
+ * check below guarantees the Zod schema always produces something assignable.
+ */
+export interface DesignDocument {
+  readonly schemaVersion: typeof CURRENT_SCHEMA_VERSION;
+  readonly graph: ElectricalGraph;
+  readonly layout: VisualLayout;
+}
+type _SchemaMatchesType = z.infer<typeof designDocumentSchema> extends DesignDocument ? true : never;
+export const _schemaMatchesType: _SchemaMatchesType = true;
 export type VisualLayout = z.infer<typeof layoutSchema>;
 export type NodePosition = VisualLayout['nodes'][string];
 

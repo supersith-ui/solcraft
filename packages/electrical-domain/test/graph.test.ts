@@ -11,7 +11,13 @@ describe('graph commands', () => {
 
   it('derives inverter ports from type and MPPT count', () => {
     let g = add(emptyGraph, 'inverter', 'inv', { inverterType: 'grid_tie', mpptCount: { value: 2, unit: 'count' } });
-    expect(getPorts(g.components[0]!).map((x) => x.id)).toEqual(['pv1_pos', 'pv1_neg', 'pv2_pos', 'pv2_neg', 'ac_grid']);
+    expect(getPorts(g.components[0]!).map((x) => x.id)).toEqual([
+      'pv1_pos',
+      'pv1_neg',
+      'pv2_pos',
+      'pv2_neg',
+      'ac_grid',
+    ]);
     g = updateComponent(g, 'inv', { properties: { inverterType: 'hybrid' } });
     expect(getPorts(g.components[0]!).map((x) => x.id)).toContain('bat_pos');
   });
@@ -39,7 +45,9 @@ describe('graph commands', () => {
     const { graph, idMap } = duplicateComponents(g, ['pv1', 'pv2', 'inv'], ids('copy'));
     expect(graph.components).toHaveLength(g.components.length + 3);
     const copies = [...idMap.values()];
-    const copiedConnections = graph.connections.filter((k) => copies.includes(k.source.componentId) && copies.includes(k.target.componentId));
+    const copiedConnections = graph.connections.filter(
+      (k) => copies.includes(k.source.componentId) && copies.includes(k.target.componentId),
+    );
     // pv1-pv2 series link and pv1+ to inverter are internal to the selection.
     expect(copiedConnections).toHaveLength(2);
     expect(graph.components.find((c) => c.id === idMap.get('pv1'))?.label).toBe('PV5');
