@@ -6,6 +6,7 @@ import { ReactFlowProvider } from '@xyflow/react';
 import { X } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { cn } from '@/lib/utils';
+import type { SaveTarget } from '../save-result';
 import { useEditor } from '../store';
 import { useSave } from '../use-save';
 import { Canvas } from './canvas';
@@ -15,6 +16,12 @@ import { PropertiesPanel } from './properties-panel';
 import { Toolbar } from './toolbar';
 
 interface Props {
+  /** Defaults to 'cloud'. 'local' keeps the design in this browser, for use without an account. */
+  saveTarget?: SaveTarget;
+  /** Only used for local designs, to word the "save to account" action. */
+  signedIn?: boolean;
+  /** False when Supabase is not configured, so there is no account to save to. */
+  accountsAvailable?: boolean;
   projectId: string;
   projectName: string;
   revision: number;
@@ -34,6 +41,7 @@ export function Designer(props: Props) {
   useState(() => {
     // Runs before any child subscribes to the store, so no component sees the previous project.
     useEditor.getState().initialize({
+      saveTarget: props.saveTarget,
       projectId: props.projectId,
       projectName: props.projectName,
       revision: props.revision,
@@ -45,12 +53,12 @@ export function Designer(props: Props) {
 
   return (
     <ReactFlowProvider>
-      <DesignerLayout />
+      <DesignerLayout signedIn={props.signedIn ?? false} accountsAvailable={props.accountsAvailable ?? true} />
     </ReactFlowProvider>
   );
 }
 
-function DesignerLayout() {
+function DesignerLayout({ signedIn, accountsAvailable }: { signedIn: boolean; accountsAvailable: boolean }) {
   const graph = useEditor((s) => s.doc.graph);
   const loadFindings = useEditor((s) => s.loadFindings);
   const notice = useEditor((s) => s.notice);
@@ -97,7 +105,9 @@ function DesignerLayout() {
   return (
     <div className="flex h-dvh flex-col bg-background">
       <Toolbar
-        onSave={() => void save()}
+        signedIn={signedIn}
+        accountsAvailable={accountsAvailable}
+        onSave={save}
         onToggleLibrary={() => setLibraryOpen((o) => !o)}
         onToggleProperties={() => setPropertiesOpen((o) => !o)}
       />

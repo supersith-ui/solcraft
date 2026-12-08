@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import Link from 'next/link';
 import { Logo } from '@/components/layout/logo';
 import { AuthForm } from '@/features/auth/auth-form';
 
@@ -30,10 +31,19 @@ export default async function LoginPage({
           <Logo className="text-lg lg:hidden" />
           <div className="space-y-1">
             <h2 className="text-2xl font-semibold tracking-tight">Welcome</h2>
-            <p className="text-sm text-muted-foreground">Sign in or create an account to start designing.</p>
+            <p className="text-sm text-muted-foreground">
+              {next === '/design/import'
+                ? 'Sign in or create an account to keep your design and open it on any device.'
+                : 'An account lets you keep designs across devices. You can design without one.'}
+            </p>
           </div>
           {error && <p className="text-sm text-destructive">{error}</p>}
           <AuthForm next={next} />
+          <p className="text-center text-sm text-muted-foreground">
+            <Link href="/design" className="underline underline-offset-4 hover:text-foreground">
+              {next === '/design/import' ? 'Back to the designer' : 'Continue without an account'}
+            </Link>
+          </p>
         </div>
       </section>
     </main>

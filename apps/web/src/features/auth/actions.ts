@@ -42,11 +42,11 @@ export async function signUp(_prev: AuthState, formData: FormData): Promise<Auth
   });
   if (error) return { error: error.message };
   if (!data.session) return { message: 'Check your email to confirm your account, then sign in.' };
-  redirect('/projects');
+  redirect(safeNext(formData.get('next')));
 }
 
 export async function signOut() {
   const supabase = await createClient();
   await supabase.auth.signOut();
-  redirect('/login');
+  redirect('/design');
 }

@@ -1,6 +1,6 @@
 'use client';
 
-import { FolderKanban, LogOut, Menu, Package, Users, X } from 'lucide-react';
+import { FolderKanban, LogOut, Menu, Monitor, Package, Users, X } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useState } from 'react';
@@ -10,6 +10,7 @@ import { Logo } from './logo';
 
 const nav = [
   { href: '/projects', label: 'Projects', icon: FolderKanban, ready: true },
+  { href: '/design', label: 'Browser design', icon: Monitor, ready: true },
   { href: '#', label: 'Equipment catalog', icon: Package, ready: false },
   { href: '#', label: 'Community designs', icon: Users, ready: false },
 ];

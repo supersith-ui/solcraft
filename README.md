@@ -33,7 +33,7 @@ cp apps/web/.env.example apps/web/.env.local
 pnpm dev                           # http://localhost:3000
 ```
 
-Create an account on the login page (local Supabase does not require email confirmation), create a project and open the designer.
+Opening the app goes straight to the designer, with no sign-in. Guest designs are kept in the browser. To keep a design in an account, use "Sign in to save" (local Supabase does not require email confirmation); signed-in users can also create projects from the projects page. The designer also works with no Supabase configured at all, as a browser-only tool.
 
 To use a hosted Supabase project instead, follow [docs/setup/supabase.md](docs/setup/supabase.md).
 

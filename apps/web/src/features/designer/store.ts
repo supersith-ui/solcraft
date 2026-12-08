@@ -12,6 +12,7 @@ import {
 } from '@solarlab/electrical-domain';
 import type { DesignDocument, NodePosition, VisualLayout } from '@solarlab/design-schema';
 import { create } from 'zustand';
+import type { SaveTarget } from './save-result';
 
 /**
  * Editor state. The DesignDocument (electrical graph + layout) is the source
@@ -31,6 +32,8 @@ const emptySelection: Selection = { componentIds: [], connectionIds: [] };
 const HISTORY_LIMIT = 100;
 
 export interface EditorState {
+  /** 'local' for a design made without an account, kept in this browser. */
+  saveTarget: SaveTarget;
   projectId: string;
   projectName: string;
   revision: number;
@@ -46,6 +49,7 @@ export interface EditorState {
   notice?: string;
 
   initialize(input: {
+    saveTarget?: SaveTarget;
     projectId: string;
     projectName: string;
     revision: number;
@@ -114,6 +118,7 @@ export const useEditor = create<EditorState>()((set, get) => {
   };
 
   return {
+    saveTarget: 'cloud',
     projectId: '',
     projectName: '',
     revision: 0,
@@ -133,8 +138,9 @@ export const useEditor = create<EditorState>()((set, get) => {
       layout: { schemaVersion: 1, viewport: { x: 0, y: 0, zoom: 1 }, nodes: {} },
     },
 
-    initialize: ({ projectId, projectName, revision, doc, loadFindings }) =>
+    initialize: ({ saveTarget = 'cloud', projectId, projectName, revision, doc, loadFindings }) =>
       set({
+        saveTarget,
         projectId,
         projectName,
         revision,

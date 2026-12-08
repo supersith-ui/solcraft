@@ -19,7 +19,7 @@ export default defineConfig({
   projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'], viewport: { width: 1440, height: 900 } } }],
   webServer: {
     command: 'pnpm exec next start -p 3100',
-    url: 'http://localhost:3100/login',
+    url: 'http://localhost:3100/design',
     reuseExistingServer: true,
     timeout: 60_000,
   },
