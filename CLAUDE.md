@@ -741,6 +741,90 @@ Before implementing a feature:
 
 1. Understand the existing architecture.
 2. Identify the affected domain.
-3. Review relevant
+3. Review relevant database migrations and types.
+4. Define data contracts.
+5. Identify security implications.
+6. Break the work into small tasks.
+7. Implement tests.
+8. Implement the feature.
+9. Run relevant tests and type checks.
+10. Review the final changes.
 
-<!-- TODO: Section 15 is incomplete. The original text was cut off here; append the rest when available. -->
+Do not make large architectural changes without explaining why.
+
+Do not overwrite existing user work.
+
+Do not introduce dependencies without a reason.
+
+Keep database migrations small and reviewable.
+
+When multiple Claude Code agents are used, assign separate modules and avoid concurrent edits to shared files.
+
+At the end of each milestone, summarize:
+
+- What was implemented.
+- Files changed.
+- Database changes.
+- Tests executed.
+- Known limitations.
+- Recommended next steps.
+
+## 16. Product Scope and Safety Boundaries
+
+Initial non-goals:
+
+- Professional electrical certification.
+- Automatic grid connection approval.
+- Physical inverter control.
+- Guaranteed savings.
+- Construction-ready electrical documentation.
+- Full commercial and industrial electrical design.
+- Advanced short-circuit analysis.
+
+All electrical results must be presented as preliminary engineering guidance.
+
+Users should be advised to have final designs reviewed by qualified professionals.
+
+## 17. First Development Milestone
+
+Build the initial SolarLab foundation and a working visual electrical designer.
+
+The first milestone should include:
+
+1. Next.js project setup.
+2. Supabase project integration.
+3. Authentication foundation.
+4. Initial database migrations.
+5. RLS policies.
+6. Project creation and listing.
+7. Visual electrical design canvas.
+8. Component library.
+9. Typed electrical ports.
+10. Basic connection creation.
+11. Design serialization.
+12. Save and reload designs.
+13. Basic graph validation.
+
+### First working demonstration
+
+A user should be able to:
+
+1. Sign in.
+2. Create a solar project.
+3. Open the electrical designer.
+4. Add four solar panels.
+5. Connect the panels in series.
+6. Add an inverter.
+7. Connect the PV string to the inverter.
+8. Add a battery.
+9. Add a household load.
+10. Save the design.
+11. Reload the project and see the same diagram.
+
+Simulation is not required for this milestone.
+
+However, the electrical graph and port architecture must be designed correctly from the beginning.
+
+Do not begin with advanced simulation, financial calculations, community features, or roof visualization.
+
+The priority is a reliable foundation and a functional visual designer.
