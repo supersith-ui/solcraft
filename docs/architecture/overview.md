@@ -55,6 +55,13 @@ The editor never blocks an electrically wrong connection; it draws it and report
 - The client saves explicitly (button or Ctrl+S) and autosaves after 5 seconds without further changes. Viewport changes are stored but do not count as unsaved edits.
 - Loading runs parse → migrate → repair. Unknown component kinds and invalid values are kept and reported; connections to missing components are removed and reported; missing positions are auto-placed; an unreadable layout is reset without touching the graph; a structurally invalid document opens nothing and overwrites nothing.
 
+### Designing without an account
+
+- `/` opens the designer at `/design` for anyone who is not signed in. No account is needed to design, validate or read the component library.
+- A guest design is kept in the browser (`localStorage`, key `solarlab.guestDesign.v1`) in a versioned envelope with its own revision counter, so a stale tab gets "Changed elsewhere" instead of overwriting newer work. It goes through the same parse → migrate → repair path as a database design, and autosaves after 1 second.
+- "Sign in to save" leads through sign-in to `/design/import`, which copies the design into a new private project with the `importGuestDesign` server action (server-side Zod parse, RLS insert, `save_draft`) and then clears the browser copy.
+- Everything that writes to the database (projects, drafts, versions and, later, catalog contributions) still requires sign-in, enforced by RLS. Supabase anonymous sign-in was not used: it would create a database user per visitor and needs abuse protection, for no benefit while guests only need one design on one device.
+
 ## Database
 
 ```mermaid

@@ -5,9 +5,7 @@ import { z } from 'zod';
 import { createClient } from '@/lib/supabase/server';
 import type { Json } from '@/lib/supabase/database.types';
 
-export type SaveResult =
-  | { ok: true; revision: number }
-  | { ok: false; code: 'invalid' | 'conflict' | 'not_found' | 'unauthenticated' | 'failed'; message: string };
+import type { SaveResult } from './save-result';
 
 const input = z.object({ projectId: z.uuid(), expectedRevision: z.number().int().min(0) });
 

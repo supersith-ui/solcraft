@@ -5,6 +5,7 @@ import {
   AlertTriangle,
   ArrowLeft,
   Check,
+  CloudUpload,
   Copy,
   History,
   Loader2,
@@ -17,7 +18,9 @@ import {
   Undo2,
 } from 'lucide-react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { useState, useTransition } from 'react';
+import { Logo } from '@/components/layout/logo';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { createSnapshot } from '../actions';
@@ -34,12 +37,15 @@ const statusText: Record<SaveStatus, string> = {
 export function SaveIndicator() {
   const status = useEditor((s) => s.saveStatus);
   const message = useEditor((s) => s.saveMessage);
+  const local = useEditor((s) => s.saveTarget === 'local');
   const Icon = status === 'saving' ? Loader2 : status === 'saved' ? Check : status === 'unsaved' ? Save : AlertTriangle;
   return (
     <span
       data-testid="save-status"
       data-status={status}
-      title={message}
+      title={
+        message ?? (local ? 'Kept in this browser only. Save to an account to keep it across devices.' : undefined)
+      }
       className={cn(
         'inline-flex items-center gap-1.5 text-xs whitespace-nowrap',
         status === 'saved' && 'text-emerald-700',
@@ -49,18 +55,22 @@ export function SaveIndicator() {
       )}
     >
       <Icon className={cn('size-3.5', status === 'saving' && 'animate-spin')} />
-      <span className="hidden sm:inline">{statusText[status]}</span>
+      <span className="hidden sm:inline">
+        {local && status === 'saved' ? 'Saved in this browser' : statusText[status]}
+      </span>
     </span>
   );
 }
 
 interface Props {
-  onSave: () => void;
+  signedIn: boolean;
+  accountsAvailable: boolean;
+  onSave: () => Promise<void>;
   onToggleLibrary: () => void;
   onToggleProperties: () => void;
 }
 
-export function Toolbar({ onSave, onToggleLibrary, onToggleProperties }: Props) {
+export function Toolbar({ signedIn, accountsAvailable, onSave, onToggleLibrary, onToggleProperties }: Props) {
   const name = useEditor((s) => s.projectName);
   const canUndo = useEditor((s) => s.past.length > 0);
   const canRedo = useEditor((s) => s.future.length > 0);
@@ -68,6 +78,7 @@ export function Toolbar({ onSave, onToggleLibrary, onToggleProperties }: Props) 
   const hasComponents = useEditor((s) => s.selection.componentIds.length > 0);
   const status = useEditor((s) => s.saveStatus);
   const projectId = useEditor((s) => s.projectId);
+  const local = useEditor((s) => s.saveTarget === 'local');
   const { fitView } = useReactFlow();
   const [pending, startTransition] = useTransition();
   const [versionMessage, setVersionMessage] = useState<string>();
@@ -94,11 +105,15 @@ export function Toolbar({ onSave, onToggleLibrary, onToggleProperties }: Props) 
 
   return (
     <div className="flex h-12 items-center gap-1 border-b bg-card px-2">
-      <Button variant="ghost" size="icon-sm" asChild title="Back to projects">
-        <Link href="/projects" aria-label="Back to projects">
-          <ArrowLeft />
-        </Link>
-      </Button>
+      {local && !signedIn ? (
+        <Logo className="mx-1 text-sm [&_svg]:size-5" />
+      ) : (
+        <Button variant="ghost" size="icon-sm" asChild title="Back to projects">
+          <Link href="/projects" aria-label="Back to projects">
+            <ArrowLeft />
+          </Link>
+        </Button>
+      )}
       {icon('Component library', onToggleLibrary, <PanelLeft />, false, 'lg:hidden')}
       <h1 className="mx-1 max-w-[30vw] truncate text-sm font-semibold">{name}</h1>
       <div className="mx-1 h-5 w-px bg-border" />
@@ -110,25 +125,29 @@ export function Toolbar({ onSave, onToggleLibrary, onToggleProperties }: Props) 
       <div className="ml-auto flex items-center gap-2">
         {versionMessage && <span className="hidden text-xs text-muted-foreground md:inline">{versionMessage}</span>}
         <SaveIndicator />
-        <Button
-          variant="outline"
-          size="sm"
-          className="hidden md:inline-flex"
-          disabled={status !== 'saved' || pending}
-          title="Freeze the saved design as a numbered version"
-          onClick={() =>
-            startTransition(async () => {
-              const r = await createSnapshot(projectId, '');
-              setVersionMessage(r.message);
-            })
-          }
-        >
-          <History /> Save version
-        </Button>
+        {local ? (
+          accountsAvailable && <SaveToAccountButton signedIn={signedIn} onSave={onSave} />
+        ) : (
+          <Button
+            variant="outline"
+            size="sm"
+            className="hidden md:inline-flex"
+            disabled={status !== 'saved' || pending}
+            title="Freeze the saved design as a numbered version"
+            onClick={() =>
+              startTransition(async () => {
+                const r = await createSnapshot(projectId, '');
+                setVersionMessage(r.message);
+              })
+            }
+          >
+            <History /> Save version
+          </Button>
+        )}
         <Button
           size="sm"
           variant="solar"
-          onClick={onSave}
+          onClick={() => void onSave()}
           disabled={status === 'saved' || status === 'saving' || status === 'conflict'}
           data-testid="save-button"
         >
@@ -137,5 +156,34 @@ export function Toolbar({ onSave, onToggleLibrary, onToggleProperties }: Props) 
         {icon('Properties', onToggleProperties, <PanelRight />, false, 'lg:hidden')}
       </div>
     </div>
+  );
+}
+
+/**
+ * Moves a browser-only design into the user's account. Signed-out users pass
+ * through sign-in first (the import page requires it); the design stays in
+ * this browser until the import succeeds.
+ */
+function SaveToAccountButton({ signedIn, onSave }: { signedIn: boolean; onSave: () => Promise<void> }) {
+  const router = useRouter();
+  const [busy, setBusy] = useState(false);
+  const label = signedIn ? 'Save to my projects' : 'Sign in to save';
+  return (
+    <Button
+      variant="outline"
+      size="sm"
+      disabled={busy}
+      title="Keep this design in your account and open it on any device"
+      data-testid="save-to-account"
+      onClick={async () => {
+        setBusy(true);
+        await onSave();
+        const s = useEditor.getState().saveStatus;
+        if (s === 'saved') router.push('/design/import');
+        else setBusy(false);
+      }}
+    >
+      <CloudUpload /> <span className="hidden md:inline">{label}</span>
+    </Button>
   );
 }

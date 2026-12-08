@@ -1,38 +1,11 @@
-import { expect, test, type Locator, type Page } from '@playwright/test';
+import { expect, test } from '@playwright/test';
+import { dropComponent, nodePositions, port, wire } from './helpers';
 
 /**
  * The first-demonstration script from the milestone brief, run in a real browser
  * against a real Supabase database:
  * sign up → create project → 4 panels in series → inverter → battery → load → save → reload → restored.
  */
-
-async function dropComponent(page: Page, label: string, x: number, y: number) {
-  const canvas = page.getByTestId('design-canvas');
-  await page.getByRole('button', { name: `Add ${label}` }).dragTo(canvas, { targetPosition: { x, y } });
-}
-
-async function wire(page: Page, from: Locator, to: Locator) {
-  const a = await from.boundingBox();
-  const b = await to.boundingBox();
-  if (!a || !b) throw new Error('handle not visible');
-  await page.mouse.move(a.x + a.width / 2, a.y + a.height / 2);
-  await page.mouse.down();
-  await page.mouse.move((a.x + b.x) / 2, (a.y + b.y) / 2, { steps: 5 });
-  await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2, { steps: 5 });
-  await page.mouse.up();
-}
-
-const port = (page: Page, component: string, portId: string) => page.getByTestId(`port-${component}-${portId}`);
-
-async function nodePositions(page: Page) {
-  return page
-    .locator('.react-flow__node')
-    .evaluateAll((nodes) =>
-      nodes
-        .map((n) => ({ id: n.getAttribute('data-id'), transform: (n as HTMLElement).style.transform }))
-        .sort((a, b) => (a.id! < b.id! ? -1 : 1)),
-    );
-}
 
 test('first demonstration: design, save, reload, restore', async ({ page }) => {
   const email = `demo-${Date.now()}@example.test`;
